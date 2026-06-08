@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart - Suya Palace</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {font-family:Arial, sans-serif; background:#f8f9fa;}
+
+.cart-container {max-width:800px; margin:50px auto; padding:30px; background:white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.clear-btn {background:#999; color:white; border:none; padding:8px 15px; border-radius:6px; cursor:pointer; margin-bottom:20px; font-size:0.9rem;}
+.clear-btn:hover {background:#777;}
+.cart-item {display:flex; align-items:center; gap:15px; padding:15px; border-bottom:1px solid #eee;}
+.cart-item img {width:60px; height:60px; object-fit:cover; border-radius:8px; background:#f0f0f0;}
+.cart-info {flex:1;}
+.cart-info strong {display:block; margin-bottom:4px; color:#2c3e50;}
+.cart-info div {color:#666; font-size:0.9rem;}
+.qty-controls button {background:#e74c3c; color:white; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:bold; font-size:1.1rem;}
+.qty-controls span {margin:0 10px; font-weight:bold; min-width:20px; display:inline-block; text-align:center;}
+.price {font-weight:bold; min-width:90px; text-align:right; color:#2c3e50;}
+.delete-btn {background:none; border:none; color:#e74c3c; font-size:1.4rem; cursor:pointer; margin-left:10px; padding:0;}
+.total {text-align:right; font-size:1.3rem; font-weight:bold; margin-top:20px; line-height:1.8; color:#2c3e50;}
+.order-btn {background:#25D366; color:white; border:none; padding:15px 30px; border-radius:8px; font-size:1.1rem; cursor:pointer; width:100%; margin-top:20px; font-weight:bold;}
+.order-btn:hover {background:#20ba5a;}
+.continue-btn {display:block; text-align:center; margin-top:15px; color:#2c3e50; text-decoration:none; font-weight:bold;}
+.continue-btn:hover {color:#e74c3c;}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION + CART COUNTER -->
+<nav style="background:#2c3e50; padding:15px 5%; display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1000;">
+
+  <!-- Logo -->
+  <a href="index.html" style="color:white; text-decoration:none; font-size:1.5rem; font-weight:bold;">Suya Palace</a>
+
+  <!-- Right side: Cart + Hamburger -->
+  <div style="display:flex; align-items:center; gap:15px;">
+
+    <!-- Cart badge -->
+    <a href="cart.html" style="color:white; font-weight:bold; background:#e74c3c; padding:6px 14px; border-radius:20px; text-decoration:none; font-size:0.9rem;">
+      Cart: <span id="cart-count">0</span>
+    </a>
+
+    <!-- Hamburger menu button - 3 lines ☰ -->
+    <button onclick="toggleMenu()" style="background:none; border:none; color:white; font-size:1.8rem; cursor:pointer; padding:5px; line-height:1;">☰</button>
+  </div>
+
+  <!-- Dropdown menu - correct order -->
+  <div id="mobileMenu" style="display:none; position:absolute; top:65px; right:5%; background:#34495e; border-radius:8px; padding:15px 0; min-width:180px; box-shadow:0 4px 12px rgba(0,0,0,0.3); z-index:999;">
+    <a href="index.html" style="display:block; color:white; padding:12px 20px; text-decoration:none; border-bottom:1px solid #2c3e50;">Home</a>
+    <a href="menu.html" style="display:block; color:white; padding:12px 20px; text-decoration:none; border-bottom:1px solid #2c3e50;">Menu</a>
+    <a href="gallery.html" style="display:block; color:white; padding:12px 20px; text-decoration:none; border-bottom:1px solid #2c3e50;">Gallery</a>
+    <a href="about.html" style="display:block; color:white; padding:12px 20px; text-decoration:none; border-bottom:1px solid #2c3e50;">About</a>
+    <a href="contact.html" style="display:block; color:white; padding:12px 20px; text-decoration:none; border-bottom:1px solid #2c3e50;">Contact</a>
+    <a href="cart.html" style="display:block; color:#f1c40f; padding:12px 20px; text-decoration:none; font-weight:bold;">Cart <span id="cart-count2">(0)</span></a>
+  </div>
+</nav>
+
+<div class="cart-container">
+  <h2>Your Cart</h2>
+  <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+
+  <div style="margin:20px 0;">
+    <label style="font-weight:bold; display:block; margin-bottom:8px;">Delivery Location:</label>
+    <select id="delivery" onchange="loadCart()" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ddd; font-size:1rem;">
+      <option value="0">Pickup - ₦0</option>
+      <option value="500">Within Town - ₦500</option>
+      <option value="1000">Outside Town - ₦1000</option>
+    </select>
+  </div>
+
+  <div id="cart-items"></div>
+  <div class="total" id="cart-total"></div>
+  <button class="order-btn" onclick="sendToWhatsApp()">Order on WhatsApp</button>
+  <a href="menu.html" class="continue-btn">← Continue Shopping</a>
+</div>
+
+<script>
+function toggleMenu() {
+  let menu = document.getElementById('mobileMenu');
+  menu.style.display = menu.style.display === 'block'? 'none' : 'block';
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', function(event) {
+  let menu = document.getElementById('mobileMenu');
+  let btn = event.target.closest('button');
+  if (!btn &&!menu.contains(event.target)) {
+    menu.style.display = 'none';
+  }
+});
+
+function clearCart() {
+  localStorage.setItem('suyaCart', JSON.stringify([]));
+  loadCart();
+}
+
+function updateCartCount() {
+  let cart = JSON.parse(localStorage.getItem('suyaCart')) || [];
+  let total = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('cart-count').innerText = total;
+  let count2 = document.getElementById('cart-count2');
+  if(count2) count2.innerText = '(' + total + ')';
+}
+
+function getImage(name) {
+  name = name.toLowerCase().trim();
+  if(name.includes('jollof')) return 'jollof.jpg';
+  if(name.includes('fried rice')) return 'friedrice.jpg';
+  if(name.includes('suya')) return 'suya.jpg';
+  if(name.includes('chicken')) return 'chicken.jpg';
+  if(name.includes('pounded yam')) return 'poundedyam.jpg';
+  if(name.includes('semo')) return 'semo.jpg';
+  if(name.includes('zobo')) return 'zobo.jpg';
+  return 'https://via.placeholder.com/60x60/cccccc/666?text=Food';
+}
+
+function loadCart() {
+  let cart = JSON.parse(localStorage.getItem('suyaCart')) || [];
+  let cartDiv = document.getElementById('cart-items');
+  let totalDiv = document.getElementById('cart-total');
+  updateCartCount();
+
+  if(cart.length === 0) {
+    cartDiv.innerHTML = '<p style="text-align:center; color:#999; padding:40px; font-size:1.1rem;">Your cart is empty</p>';
+    totalDiv.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  let subtotal = 0;
+
+  cart.forEach((item, index) => {
+    let itemTotal = item.price * item.qty;
+    subtotal += itemTotal;
+    html += `<div class="cart-item">
+      <img src="${getImage(item.name)}" alt="${item.name}">
+      <div class="cart-info">
+        <strong>${item.name}</strong>
+        <div>₦${item.price.toLocaleString()} each</div>
+      </div>
+      <div class="qty-controls">
+        <button onclick="changeQty(${index}, -1)">-</button>
+        <span>${item.qty}</span>
+        <button onclick="changeQty(${index}, 1)">+</button>
+      </div>
+      <div class="price">₦${itemTotal.toLocaleString()}</div>
+      <button onclick="removeItem(${index})" class="delete-btn">❌</button>
+    </div>`;
+  });
+
+  let delivery = parseInt(document.getElementById('delivery').value);
+  let grandTotal = subtotal + delivery;
+
+  cartDiv.innerHTML = html;
+  totalDiv.innerHTML = `Subtotal: ₦${subtotal.toLocaleString()}<br>Delivery: ₦${delivery.toLocaleString()}<br><strong>Grand Total: ₦${grandTotal.toLocaleString()}</strong>`;
+}
+
+function changeQty(index, delta) {
+  let cart = JSON.parse(localStorage.getItem('suyaCart')) || [];
+  cart[index].qty += delta;
+  if(cart[index].qty <= 0) cart.splice(index, 1);
+  localStorage.setItem('suyaCart', JSON.stringify(cart));
+  loadCart();
+}
+
+function removeItem(index) {
+  let cart = JSON.parse(localStorage.getItem('suyaCart')) || [];
+  cart.splice(index, 1);
+  localStorage.setItem('suyaCart', JSON.stringify(cart));
+  loadCart();
+}
+
+function sendToWhatsApp() {
+  let cart = JSON.parse(localStorage.getItem('suyaCart')) || [];
+  if(cart.length === 0) { alert('Cart is empty!'); return; }
+  let subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  let delivery = parseInt(document.getElementById('delivery').value);
+  let grandTotal = subtotal + delivery;
+  let message = 'Hello Suya Palace, I want to order:%0A%0A';
+  cart.forEach(item => {
+    message += `• ${item.name} x${item.qty} - ₦${(item.price * item.qty).toLocaleString()}%0A`;
+  });
+  message += `%0ASubtotal: ₦${subtotal.toLocaleString()}%0ADelivery: ₦${delivery.toLocaleString()}%0A%0ATotal: ₦${grandTotal.toLocaleString()}`;
+  window.open('https://wa.me/2348029497529?text=' + message, '_blank');
+
+  alert('✅ Order Sent! We will confirm on WhatsApp shortly. Thank you for choosing Suya Palace!');
+  localStorage.setItem('suyaCart', JSON.stringify([]));
+  loadCart();
+}
+
+loadCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Suya Palace</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+ <nav style="background:#2c3e50; padding:15px 5%; display:flex; justify-content:space-between; align-items:center; position:relative;">
+  <a href="index.html" style="color:white; text-decoration:none; font-size:1.5rem; font-weight:bold;">Suya Palace</a>
+  
+  <!-- Right side: Cart + Hamburger -->
+  <div style="display:flex; align-items:center; gap:15px;">
+    
+    <!-- Cart badge -->
+    <a href="cart.html" style="color:white; font-weight:bold; background:#e74c3c; padding:6px 14px; border-radius:20px; text-decoration:none; font-size:0.9rem; white-space:nowrap;">
+      Cart: <span id="cart-count">0</span>
+    </a>
+
+    <!-- Hamburger menu button - 3 lines ☰ -->
+    <button onclick="toggleMenu()" style="background:none; border:none; color:white; font-size:1.8rem; cursor:pointer; padding:5px; line-height:1;">☰</button>
+  </div>
+
+  <!-- Dropdown menu - correct order -->
+  <div id="mobileMenu" style="display:none; position:absolute; top:65px; right:5%; background:#34495e; border-radius:8px; padding:15px; min-width:180px; box-shadow:0 4px 15px rgba(0,0,0,0.4); z-index:9999;">
+    <a href="index.html" style="display:block; color:white; padding:12px 0; text-decoration:none; border-bottom:1px solid #2c3e50;">Home</a>
+    <a href="menu.html" style="display:block; color:white; padding:12px 0; text-decoration:none; border-bottom:1px solid #2c3e50;">Menu</a>
+    <a href="gallery.html" style="display:block; color:white; padding:12px 0; text-decoration:none; border-bottom:1px solid #2c3e50;">Gallery</a>
+    <a href="about.html" style="display:block; color:white; padding:12px 0; text-decoration:none; border-bottom:1px solid #2c3e50;">About</a>
+    <a href="contact.html" style="display:block; color:white; padding:12px 0; text-decoration:none; border-bottom:1px solid #2c3e50;">Contact</a>
+    <a href="cart.html" style="display:block; color:#f1c40f; padding:12px 0; text-decoration:none; font-weight:bold; border-bottom:none;">Cart</a>
+  </div>
+</nav>
+
+<script>
+function toggleMenu() {
+  let menu = document.getElementById('mobileMenu');
+  menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', function(e) {
+  let menu = document.getElementById('mobileMenu');
+  let btn = e.target.closest('button');
+  if(!btn && !menu.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+});
+</script>
+  </nav>
+
+  <section style="padding:80px 5%; max-width:600px; margin:auto; text-align:center;">
+    <h2 style="font-size:2.5rem; margin-bottom:30px;">Contact Us</h2>
+    <p style="font-size:1.3rem; margin-bottom:20px;">📞 Call: 08061713913</p>
+    <p style="font-size:1.3rem; margin-bottom:20px;">📍 Address: No 15,Banana Estate,Ajah Lagos.</p>
+    <p style="font-size:1.3rem;">💬 Or click Cart → Checkout via WhatsApp</p>
+  </section>
+
+  <footer style="background:#2c3e50; color:white; text-align:center; padding:30px; margin-top:60px;">
+    <p>&copy; 2026 Suya Palace. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>
